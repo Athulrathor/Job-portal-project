@@ -1,0 +1,4 @@
+$kind: collection
+name: Auth
+description: 'OTP-based authentication — request OTP, verify, refresh tokens, and logout.'
+order: 1000

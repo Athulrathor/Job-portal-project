@@ -1,0 +1,4 @@
+$kind: collection
+name: Companies
+description: 'Company creation, joining, profile updates, logo and verification document uploads. All endpoints require HR role.'
+order: 3000

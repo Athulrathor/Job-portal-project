@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Create Reel'
+method: POST
+url: '{{base_url}}/api/v1/reel'
+order: 2000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "My first reel",
+      "description": "Check out my skills!",
+      "fileKey": "uploads/reels/video.mp4",
+      "thumbnailKey": "uploads/reels/thumbnail.jpg"
+    }

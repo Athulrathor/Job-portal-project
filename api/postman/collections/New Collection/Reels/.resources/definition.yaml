@@ -1,0 +1,4 @@
+$kind: collection
+name: Reels
+description: 'Short-form video reels — create, publish, hide/unhide, delete, like/unlike, and comment threads.'
+order: 7000

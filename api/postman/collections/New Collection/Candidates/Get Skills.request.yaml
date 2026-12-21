@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Get Skills'
+method: GET
+url: '{{base_url}}/api/v1/candidate/skills'
+order: 10000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'

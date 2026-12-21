@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Get Audit Logs'
+method: GET
+url: '{{base_url}}/api/v1/admin/audit-logs'
+order: 11000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'

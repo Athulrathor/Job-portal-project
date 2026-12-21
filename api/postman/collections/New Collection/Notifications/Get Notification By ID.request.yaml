@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'Get Notification By ID'
+method: GET
+url: '{{base_url}}/api/v1/notification/{{notificationId}}'
+order: 3000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: notificationId
+    value: '{{notificationId}}'

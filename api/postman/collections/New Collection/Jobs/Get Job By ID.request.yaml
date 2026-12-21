@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Get Job By ID'
+method: GET
+url: '{{base_url}}/api/v1/job/{{jobId}}'
+order: 3000
+pathVariables:
+  - key: jobId
+    value: '{{jobId}}'

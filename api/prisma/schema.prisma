@@ -1,0 +1,757 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CANDIDATE
+  HR
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED_PENDING
+  DELETED
+}
+
+enum UserGender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum IntitutionStatus {
+  SCHOOL
+  COLLEGE
+}
+
+enum FileType {
+  PDF
+  DOCX
+}
+
+enum CompanyType {
+  PRIVATE
+  LLP
+  PRIOPRETORSHIP
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum CompanyRole {
+  ROOT_HR
+  HR_EXECUTIVE
+}
+
+enum CompanyStatus {
+  ACTIVE
+  REMOVED
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  TEMPORARY
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+enum WorkplaceType {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum EducationLevel {
+  TENTH
+  TWELFTH
+  DIPLOMA
+  BACHELORS
+  MASTERS
+  PHD
+}
+
+enum ApplicationStatus {
+  APPLIED
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewMode {
+  ONLINE
+  ONSITE
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  NO_SHOW
+}
+
+enum ReelType {
+  // Candidate
+  SKILL
+  INTRODUCTION
+  PROJECT
+  CAREER_JOURNEY
+
+  // Company / HR
+  JOB
+  COMPANY
+  CULTURE
+  ACHIEVEMENT
+}
+
+enum ReelStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+}
+
+enum NotificationType {
+  NEW_APPLICATION
+  APPLICATION_RECEIVED
+  APPLICATION_STATUS_CHANGED
+  APPLICATION_WITHDRAWN
+  INTERVIEW_SCHEDULED
+  INTERVIEW_RESCHEDULED
+  INTERVIEW_CANCELLED
+  INTERVIEW_COMPLETED
+  INTERVIEW_NO_SHOW
+  COMPANY_VERIFIED
+  COMPANY_VERIFICATION_REJECTED
+  COMPANY_SUSPENDED
+  COMPANY_VERIFICATION_REQUESTED
+  NEW_MESSAGE
+  REEL_LIKED
+  REEL_COMMENTED
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  INAPPROPRIATE_CONTENT
+  FAKE_JOB
+  FRAUD
+  COPYRIGHT
+  OTHER
+}
+
+enum ReportTargetType {
+  USER
+  REEL
+  COMMENT
+  JOB
+  COMPANY
+}
+
+enum ModerationAction {
+  CONTENT_REMOVED
+  CONTENT_HIDDEN
+  USER_WARNED
+  USER_SUSPENDED
+  USER_BANNED
+  JOB_REMOVED
+  COMPANY_SUSPENDED
+  REPORT_DISMISSED
+}
+
+enum AuditAction {
+  USER_ROLE_CHANGED
+  USER_SUSPENDED
+  USER_BANNED
+  USER_RESTORED
+  CONTENT_REMOVED
+  CONTENT_RESTORED
+  COMPANY_UPDATED
+  ROOT_HR_TRANSFERRED
+  ACCOUNT_DELETED
+  ADMIN_ACTION
+}
+
+model User {
+  id               String        @id @default(uuid()) @db.Uuid
+  mobileNumber     String        @unique
+  role             UserRole
+  accountStatus    AccountStatus @default(ACTIVE)
+  mobileVerifiedAt DateTime?
+
+  lastLoginAt DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // otp                        Otp[]
+  refreshTokens              RefreshToken[]
+  candidateProfile           CandidateProfile?
+  companyMemberships         CompanyMember[]
+  createdJobs                Job[]
+  scheduledInterviews        Interview[]
+  applicationStatusChanges   ApplicationStatusHistory[]
+  reelLikes                  ReelLike[]
+  reelComments               ReelComment[]
+  conversationParticipations ConversationParticipant[]
+  sentMessages               Message[]
+  notifications              Notification[]
+  commentLikes               CommentLike[]
+  submittedReports           Report[]                   @relation("ReportReporter")
+  reviewedReports            Report[]                   @relation("ReportReviewer")
+  moderationActions          Moderation[]
+  auditLogs                  AuditLog[]
+
+  @@index([role, accountStatus])
+  @@index([deletedAt])
+}
+
+model Otp {
+  id            String    @id @default(uuid()) @db.Uuid
+  mobileNumber  String
+  otpHash       String
+  expiresAt     DateTime
+  attempts      Int       @default(0)
+  lastSentAt    DateTime
+  consumedAt    DateTime?
+  requestedRole UserRole?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([mobileNumber, createdAt])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?   @db.Uuid
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([tokenHash])
+}
+
+model CandidateProfile {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @unique @db.Uuid
+  fullName    String
+  dateOfBirth DateTime?
+  gender      UserGender?
+
+  headline        String?
+  bio             String?
+  location        String?
+  profileImageUrl String?
+  experienceYears Int      @default(0)
+  expectedSalary  Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  education       Education[]
+  resume          Resume[]
+  savedJobs       SavedJob[]
+  applications    Application[]
+  reels           Reel[]
+  candidateSkills CandidateSkill[]
+
+  @@index([location])
+}
+
+model Education {
+  id                 String           @id @default(uuid()) @db.Uuid
+  candidateProfileId String           @db.Uuid
+  institution        IntitutionStatus
+  qualification      String
+  specialization     String
+  startDate          DateTime
+  endDate            DateTime?
+  grade              String
+
+  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
+
+  @@index([candidateProfileId])
+}
+
+model Skill {
+  id   String @id @default(uuid()) @db.Uuid
+  name String
+
+  candidateSkills CandidateSkill[]
+}
+
+model CandidateSkill {
+  candidateProfileId String @db.Uuid
+  skillId            String @db.Uuid
+
+  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
+  skill            Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([candidateProfileId, skillId])
+  @@index([skillId])
+}
+
+model Resume {
+  id                 String    @id @default(uuid()) @db.Uuid
+  candidateProfileId String    @db.Uuid
+  fileUrl            String
+  fileName           String
+  fileType           FileType
+  mimeType           String
+  sizeBytes          Int
+  isDefault          Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
+  applications     Application[]
+
+  @@index([candidateProfileId, createdAt])
+  @@index([candidateProfileId, isDefault])
+}
+
+model Company {
+  id                      String             @id @default(uuid()) @db.Uuid
+  referencerId            String             @db.Uuid
+  name                    String
+  companyType             CompanyType
+  contactPerson           String?
+  contactEmail            String?
+  contactPhone            String?
+  address                 String
+  logoUrl                 String?
+  verificationStatus      VerificationStatus @default(PENDING)
+  verificationDocumentUrl String?
+  refercode               String             @unique
+  deletedAt               DateTime?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  members CompanyMember[]
+  jobs    Job[]
+  reels   Reel[]
+
+  @@index([verificationStatus, deletedAt])
+}
+
+model CompanyMember {
+  id        String        @id @default(uuid()) @db.Uuid
+  companyId String        @db.Uuid
+  userId    String        @db.Uuid
+  role      CompanyRole   @default(HR_EXECUTIVE)
+  status    CompanyStatus @default(ACTIVE)
+  joinedAt  DateTime      @default(now())
+  createdAt DateTime
+  updatedAt DateTime
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, userId])
+  @@index([userId])
+}
+
+model Job {
+  id             String          @id @default(uuid()) @db.Uuid
+  companyId      String          @db.Uuid
+  createdById    String          @db.Uuid
+  title          String
+  description    String          @db.Text
+  employmentType EmploymentType
+  workplaceType  WorkplaceType
+  location       String?
+  minSalary      Decimal?        @db.Decimal(12, 2)
+  maxSalary      Decimal?        @db.Decimal(12, 2)
+  currency       String          @default("INR")
+  experienceMin  Int?
+  experienceMax  Int?
+  openings       Int             @default(1)
+  status         JobStatus       @default(DRAFT)
+  publishedAt    DateTime?
+  closedAt       DateTime?
+  educationLevel EducationLevel?
+  city           String?
+  district       String?
+  state          String?
+  latitude       Decimal?        @db.Decimal(10, 7)
+  longitude      Decimal?        @db.Decimal(10, 7)
+  fieldOfStudy   String?
+  passingYear    Int?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  skills       JobSkill[]
+  savedBy      SavedJob[]
+  applications Application[]
+  reels        Reel[]
+
+  @@index([companyId, status, createdAt])
+  @@index([status, publishedAt])
+  @@index([createdById])
+}
+
+model JobSkill {
+  id        String   @id @default(uuid()) @db.Uuid
+  jobId     String   @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, name])
+  @@index([name])
+}
+
+model SavedJob {
+  id                 String   @id @default(uuid()) @db.Uuid
+  candidateProfileId String   @db.Uuid
+  jobId              String   @db.Uuid
+  createdAt          DateTime @default(now())
+
+  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
+  job              Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateProfileId, jobId])
+  @@index([jobId])
+}
+
+model Application {
+  id                 String            @id @default(uuid()) @db.Uuid
+  candidateProfileId String            @db.Uuid
+  jobId              String            @db.Uuid
+  resumeId           String?           @db.Uuid
+  resumeSnapshot     Json
+  coverLetter        String?           @db.Text
+  status             ApplicationStatus @default(APPLIED)
+  statusUpdatedAt    DateTime          @default(now())
+  appliedAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  candidateProfile CandidateProfile           @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict)
+  job              Job                        @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  resume           Resume?                    @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  interviews       Interview[]
+  conversation     Conversation?
+  statusHistory    ApplicationStatusHistory[]
+
+  @@unique([candidateProfileId, jobId])
+  @@index([jobId, status, appliedAt])
+  @@index([candidateProfileId, appliedAt])
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(uuid()) @db.Uuid
+  applicationId String             @db.Uuid
+  oldStatus     ApplicationStatus?
+  newStatus     ApplicationStatus
+  changedById   String             @db.Uuid
+  createdAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedBy   User        @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt])
+  @@index([changedById])
+}
+
+model Interview {
+  id              String          @id @default(uuid()) @db.Uuid
+  applicationId   String          @db.Uuid
+  createdById     String          @db.Uuid
+  title           String
+  roundNumber     Int
+  mode            InterviewMode
+  scheduledAt     DateTime
+  durationMinutes Int             @default(30)
+  meetingUrl      String?
+  location        String?
+  status          InterviewStatus @default(SCHEDULED)
+  feedback        String?         @db.Text
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([applicationId, roundNumber])
+  @@index([applicationId, scheduledAt])
+  @@index([createdById, scheduledAt])
+}
+
+model Reel {
+  id                 String     @id @default(uuid()) @db.Uuid
+
+  // Content information
+  type               ReelType
+  title              String?    @db.VarChar(120)
+  description        String?    @db.Text
+  caption            String?    @db.Text
+
+  // Publishing
+  status             ReelStatus @default(DRAFT)
+  publishedAt        DateTime?
+
+  // Creator information
+  candidateProfileId String?    @db.Uuid
+  companyId          String?    @db.Uuid
+
+  // Related job (optional for general company reels)
+  jobId              String?    @db.Uuid
+
+  // Media
+  videoUrl           String
+  thumbnailUrl       String?
+  durationSeconds    Int
+
+  // Engagement
+  viewCount          Int        @default(0)
+  likeCount          Int        @default(0)
+  commentCount       Int        @default(0)
+
+  // Timestamps
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  // Relations
+  candidateProfile CandidateProfile? @relation(fields: [candidateProfileId], references: [id], onDelete: Restrict)
+  company          Company?          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  job              Job?              @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  likes            ReelLike[]
+  comments         ReelComment[]
+
+  @@index([status, publishedAt])
+  @@index([candidateProfileId, createdAt])
+  @@index([companyId, createdAt])
+  @@index([jobId])
+  @@index([type, status, createdAt])
+}
+
+model ReelLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  reelId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+//   Feature	Possible future addition
+// Hashtags	ReelTag
+// Skills tagging	ReelSkill
+// Multiple categories	ReelCategory relation
+// Location tagging	location fields
+// Reel analytics	ReelAnalytics
+// Custom visibility	ReelVisibility
+// User mentions	ReelMention
+// Saved reels	SavedReel
+// Music/audio	audio metadata
+
+  reel Reel @relation(fields: [reelId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reelId, userId])
+  @@index([userId, createdAt])
+}
+
+model ReelComment {
+  id         String    @id @default(uuid()) @db.Uuid
+  reelId     String    @db.Uuid
+  userId     String    @db.Uuid
+  parentId   String?   @db.Uuid
+  content    String    @db.Text
+  likeCount  Int       @default(0)
+  replyCount Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  reel Reel @relation(fields: [reelId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  parent  ReelComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies ReelComment[] @relation("CommentReplies")
+  likes   CommentLike[]
+
+  @@index([reelId, createdAt])
+  @@index([parentId, createdAt])
+  @@index([userId])
+}
+
+model CommentLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  commentId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  comment ReelComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId, createdAt])
+}
+
+model Conversation {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @unique @db.Uuid
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  participants ConversationParticipant[]
+  messages     Message[]
+}
+
+model ConversationParticipant {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  userId         String    @db.Uuid
+  joinedAt       DateTime  @default(now())
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String      @id @default(uuid()) @db.Uuid
+  conversationId String      @db.Uuid
+  senderId       String      @db.Uuid
+  content        String?     @db.Text
+  messageType    MessageType @default(TEXT)
+  attachmentUrl  String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  deletedAt      DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String
+  message   String           @db.Text
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Report {
+  id           String           @id @default(uuid()) @db.Uuid
+  reporterId   String           @db.Uuid
+  targetType   ReportTargetType
+  targetId     String           @db.Uuid
+  reason       ReportReason
+  description  String?          @db.Text
+  status       ReportStatus     @default(PENDING)
+  reviewedById String?          @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  reporter          User         @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  reviewer          User?        @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  moderationActions Moderation[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId, createdAt])
+}
+
+model Moderation {
+  id         String           @id @default(uuid()) @db.Uuid
+  reportId   String?          @db.Uuid
+  adminId    String           @db.Uuid
+  targetType ReportTargetType
+  targetId   String           @db.Uuid
+  action     ModerationAction
+  reason     String?          @db.Text
+  createdAt  DateTime         @default(now())
+
+  report Report? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  admin  User    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([adminId, createdAt])
+  @@index([reportId])
+}
+
+model AuditLog {
+  id          String      @id @default(uuid()) @db.Uuid
+  actorId     String?     @db.Uuid
+  action      AuditAction
+  targetType  String
+  targetId    String?     @db.Uuid
+  description String?     @db.Text
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime    @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@index([action, createdAt])
+}

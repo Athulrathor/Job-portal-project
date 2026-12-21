@@ -1,0 +1,14 @@
+$kind: http-request
+name: 'Request OTP'
+method: POST
+url: '{{base_url}}/api/v1/auth/request-otp'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "+1234567890"
+    }

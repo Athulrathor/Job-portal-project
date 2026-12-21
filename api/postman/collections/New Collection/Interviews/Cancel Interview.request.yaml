@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Cancel Interview'
+method: PATCH
+url: '{{base_url}}/api/v1/interview/{{interviewId}}/cancel'
+order: 5000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+pathVariables:
+  - key: interviewId
+    value: '{{interviewId}}'
+body:
+  type: json
+  content: |-
+    {
+      "reason": "Position filled"
+    }

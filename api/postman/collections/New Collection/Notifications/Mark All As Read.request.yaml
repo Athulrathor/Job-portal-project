@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Mark All As Read'
+method: PATCH
+url: '{{base_url}}/api/v1/notification/read-all'
+order: 5000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'

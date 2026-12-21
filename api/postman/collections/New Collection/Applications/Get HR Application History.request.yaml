@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'Get HR Application History'
+method: GET
+url: '{{base_url}}/api/v1/application/{{applicationId}}/hr/history'
+order: 6000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: applicationId
+    value: '{{applicationId}}'

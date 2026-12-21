@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'Get Application Details (HR)'
+method: GET
+url: '{{base_url}}/api/v1/application/{{applicationId}}/hr'
+order: 5000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: applicationId
+    value: '{{applicationId}}'

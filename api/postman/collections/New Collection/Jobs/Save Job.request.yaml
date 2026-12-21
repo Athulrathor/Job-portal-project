@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'Save Job'
+method: POST
+url: '{{base_url}}/api/v1/job/{{jobId}}/save'
+order: 8000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: jobId
+    value: '{{jobId}}'

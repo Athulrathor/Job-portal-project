@@ -1,0 +1,4 @@
+$kind: collection
+name: Candidates
+description: 'Candidate profile, education, skills, resumes, and profile photo management. All endpoints require CANDIDATE role.'
+order: 2000

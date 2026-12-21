@@ -1,0 +1,41 @@
+$kind: collection
+name: Reels + Employ + Job Platform API
+description: |-
+  ## Reels + Employ + Job Platform API
+
+  A comprehensive REST API powering a social-employment hybrid platform that combines short-form video (reels) with a full-featured job marketplace. The API is versioned under `/api/v1` and is built with Express, Prisma, and JWT-based authentication (OTP flow with access/refresh tokens).
+
+  ---
+
+  ### Modules
+
+  | Module | Base Path | Description |
+  | --- | --- | --- |
+  | **Auth** | `/api/v1/auth` | OTP-based authentication — request OTP, verify, refresh tokens, and logout |
+  | **Candidates** | `/api/v1/candidate` | Candidate profile, education, skills, resumes, and profile photo management |
+  | **Companies** | `/api/v1/company` | Company creation, joining, profile updates, logo and verification document uploads |
+  | **Jobs** | `/api/v1/job` | Job posting lifecycle — create, publish, update, close, delete, and save/unsave jobs |
+  | **Applications** | `/api/v1/application` | Job application flow — apply, withdraw, track status, and view history (candidate & HR views) |
+  | **Interviews** | `/api/v1/interview` | Interview scheduling, rescheduling, cancellation, and no-show tracking |
+  | **Reels** | `/api/v1/reel` | Short-form video reels — create, publish, hide/unhide, delete, like/unlike, and comment threads |
+  | **Chat** | `/api/v1/chat` | Conversations and messaging — send, edit, delete messages, mark as read, and unread counts |
+  | **Notifications** | `/api/v1/notification` | In-app notifications — fetch, mark as read, bulk read, and delete |
+  | **Storage** | `/api/v1/storage` | Signed upload URL generation and upload confirmation for file assets |
+  | **Admin** | `/api/v1/admin` | Admin dashboard, user management (roles, suspend/restore), company verification, reports, and audit logs |
+
+  ---
+
+  ### Authentication & Roles
+
+  Most endpoints require a **Bearer token** obtained via the Auth flow. Role-based access control enforces three roles:
+
+  - **CANDIDATE** — job seekers managing their profile, applications, and reels
+      
+  - **HR** — recruiters managing companies, job postings, and interviews
+      
+  - **ADMIN** — platform administrators with full oversight
+      
+
+  ### Health Check
+
+  `GET /api/v1/health` — returns server status and timestamp (no auth required).

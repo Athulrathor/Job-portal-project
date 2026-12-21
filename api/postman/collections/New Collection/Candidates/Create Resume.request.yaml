@@ -1,0 +1,17 @@
+$kind: http-request
+name: 'Create Resume'
+method: POST
+url: '{{base_url}}/api/v1/candidate/resumes'
+order: 12000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "label": "Software Engineer Resume",
+      "fileKey": "uploads/resumes/resume.pdf"
+    }

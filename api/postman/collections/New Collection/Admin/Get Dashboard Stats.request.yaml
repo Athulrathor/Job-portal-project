@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Get Dashboard Stats'
+method: GET
+url: '{{base_url}}/api/v1/admin/dashboard'
+order: 1000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'

@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Send Message'
+method: POST
+url: '{{base_url}}/api/v1/chat/{{conversationId}}/messages'
+order: 3000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+pathVariables:
+  - key: conversationId
+    value: '{{conversationId}}'
+body:
+  type: json
+  content: |-
+    {
+      "text": "Hello, I am interested in the position."
+    }

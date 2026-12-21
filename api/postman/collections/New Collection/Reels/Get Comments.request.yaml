@@ -1,0 +1,8 @@
+$kind: http-request
+name: 'Get Comments'
+method: GET
+url: '{{base_url}}/api/v1/reel/{{reelId}}/comments'
+order: 11000
+pathVariables:
+  - key: reelId
+    value: '{{reelId}}'

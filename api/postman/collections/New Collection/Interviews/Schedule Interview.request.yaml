@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Schedule Interview'
+method: POST
+url: '{{base_url}}/api/v1/interview'
+order: 1000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "applicationId": "{{applicationId}}",
+      "scheduledAt": "2026-12-01T10:00:00Z",
+      "type": "VIDEO",
+      "notes": "Please prepare a coding challenge"
+    }

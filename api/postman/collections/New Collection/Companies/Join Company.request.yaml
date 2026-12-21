@@ -1,0 +1,16 @@
+$kind: http-request
+name: 'Join Company'
+method: POST
+url: '{{base_url}}/api/v1/company/join'
+order: 2000
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "inviteCode": "ACME-1234"
+    }

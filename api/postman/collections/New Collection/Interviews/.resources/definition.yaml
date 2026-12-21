@@ -1,4 +1,0 @@
-$kind: collection
-name: Interviews
-description: 'Interview scheduling, rescheduling, cancellation, and no-show tracking.'
-order: 6000

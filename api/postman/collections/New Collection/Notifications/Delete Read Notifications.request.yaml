@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Delete Read Notifications'
-method: DELETE
-url: '{{base_url}}/api/v1/notification/read'
-order: 7000
-headers:
-  - key: Authorization
-    value: 'Bearer {{access_token}}'

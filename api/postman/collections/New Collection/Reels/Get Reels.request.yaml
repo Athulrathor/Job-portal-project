@@ -1,5 +1,0 @@
-$kind: http-request
-name: 'Get Reels'
-method: GET
-url: '{{base_url}}/api/v1/reel'
-order: 1000

@@ -1,5 +1,0 @@
-$kind: http-request
-name: 'Get Published Jobs'
-method: GET
-url: '{{base_url}}/api/v1/job'
-order: 2000

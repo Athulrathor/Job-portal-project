@@ -1,4 +1,0 @@
-$kind: collection
-name: Jobs
-description: 'Job posting lifecycle — create, publish, update, close, delete, and save/unsave jobs.'
-order: 4000

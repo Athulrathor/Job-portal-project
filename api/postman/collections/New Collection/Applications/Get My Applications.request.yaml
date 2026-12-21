@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Get My Applications'
-method: GET
-url: '{{base_url}}/api/v1/application'
-order: 2000
-headers:
-  - key: Authorization
-    value: 'Bearer {{access_token}}'

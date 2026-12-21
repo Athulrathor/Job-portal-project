@@ -1,4 +1,0 @@
-$kind: collection
-name: Storage
-description: 'Signed upload URL generation and upload confirmation for file assets (profile photos, logos, resumes, reels). All endpoints require authentication.'
-order: 10000

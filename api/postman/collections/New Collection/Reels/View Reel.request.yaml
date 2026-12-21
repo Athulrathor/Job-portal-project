@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'View Reel'
-method: POST
-url: '{{base_url}}/api/v1/reel/{{reelId}}/view'
-order: 8000
-pathVariables:
-  - key: reelId
-    value: '{{reelId}}'

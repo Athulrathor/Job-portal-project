@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Get Reports'
-method: GET
-url: '{{base_url}}/api/v1/admin/reports'
-order: 9000
-headers:
-  - key: Authorization
-    value: 'Bearer {{access_token}}'

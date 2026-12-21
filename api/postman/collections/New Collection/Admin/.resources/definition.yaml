@@ -1,4 +1,0 @@
-$kind: collection
-name: Admin
-description: 'Admin dashboard, user management (roles, suspend/restore), company verification, reports, and audit logs. All endpoints require ADMIN role.'
-order: 11000

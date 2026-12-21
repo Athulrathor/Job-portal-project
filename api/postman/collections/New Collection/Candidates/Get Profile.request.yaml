@@ -1,7 +1,0 @@
-$kind: http-request
-description: ""
-method: GET
-url: "{{base_url}}/api/v1/candidate/profile"
-order: 2000
-headers:
-  Authorization: Bearer {{access_token}}

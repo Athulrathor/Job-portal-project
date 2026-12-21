@@ -1,4 +1,0 @@
-$kind: collection
-name: Notifications
-description: 'In-app notifications — fetch, mark as read, bulk read, and delete. All endpoints require authentication.'
-order: 9000

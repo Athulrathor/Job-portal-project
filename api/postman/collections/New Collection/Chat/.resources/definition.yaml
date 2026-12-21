@@ -1,4 +1,0 @@
-$kind: collection
-name: Chat
-description: 'Conversations and messaging — send, edit, delete messages, mark as read, and unread counts. All endpoints require authentication.'
-order: 8000

@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Get My Interviews'
-method: GET
-url: '{{base_url}}/api/v1/interview/my'
-order: 3000
-headers:
-  - key: Authorization
-    value: 'Bearer {{access_token}}'

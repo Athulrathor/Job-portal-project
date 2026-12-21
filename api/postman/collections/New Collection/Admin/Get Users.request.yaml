@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Get Users'
-method: GET
-url: '{{base_url}}/api/v1/admin/users'
-order: 2000
-headers:
-  - key: Authorization
-    value: 'Bearer {{access_token}}'

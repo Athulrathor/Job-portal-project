@@ -1,8 +1,0 @@
-$kind: http-request
-name: 'Hide Reel'
-method: PATCH
-url: '{{base_url}}/api/v1/reel/{{reelId}}/hide'
-order: 5000
-pathVariables:
-  - key: reelId
-    value: '{{reelId}}'

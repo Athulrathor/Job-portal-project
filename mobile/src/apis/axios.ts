@@ -1,7 +1,4 @@
-
-import axios, {
-  AxiosError,
-} from "axios";
+import axios, { AxiosError } from "axios";
 import { API_ENDPOINTS } from "./endpoint";
 import { FailedRequest, RetryableRequest } from "./types";
 // import { authService } from "./services/auth.service";
@@ -30,10 +27,7 @@ export const setAccessToken = (token: string | null): void => {
   accessToken = token;
 };
 
-const processQueue = (
-  error: unknown,
-  token?: string,
-): void => {
+const processQueue = (error: unknown, token?: string): void => {
   failedQueue.forEach((request) => {
     if (error) {
       request.reject(error);
@@ -61,9 +55,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as
-      | RetryableRequest
-      | undefined;
+    const originalRequest = error.config as RetryableRequest | undefined;
 
     if (
       error.response?.status !== 401 ||
@@ -80,10 +72,7 @@ api.interceptors.response.use(
       return new Promise<string>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       }).then((token) => {
-        originalRequest.headers.set(
-          "Authorization",
-          `Bearer ${token}`,
-        );
+        originalRequest.headers.set("Authorization", `Bearer ${token}`);
 
         return api(originalRequest);
       });
@@ -95,19 +84,27 @@ api.interceptors.response.use(
     try {
       const response = await refreshApi.post(
         API_ENDPOINTS.AUTH.REFRESH,
+        {},
+        {
+          withCredentials: true,
+        },
       );
 
-    // const response = await authService.refreshToken();
+      try {
+        const response = await api.get("/health");
+        console.log("CONNECTED:", response.data);
+      } catch (error) {
+        console.log("NETWORK TEST:", error);
+      }
+
+      // const response = await authService.refreshToken();
 
       const newToken: string = response.data.accessToken;
 
       setAccessToken(newToken);
       processQueue(null, newToken);
 
-      originalRequest.headers.set(
-        "Authorization",
-        `Bearer ${newToken}`,
-      );
+      originalRequest.headers.set("Authorization", `Bearer ${newToken}`);
 
       return api(originalRequest);
     } catch (refreshError: unknown) {
